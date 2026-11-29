@@ -25,6 +25,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             Auth::logActivity('login', 'User logged in successfully');
             
             setFlash('success', 'Selamat datang kembali, ' . $user['name'] . '!');
+            
+            // Redirect to dashboard for all users
             redirect('/dashboard/index.php');
         } else {
             $error = 'Email atau password salah';
@@ -40,12 +42,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Login - <?= APP_NAME ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="<?= ASSETS_URL ?>/css/style.css" rel="stylesheet">
 </head>
 <body>
     <div class="auth-wrapper">
         <div class="auth-card animate-fade-in-up">
+            <div class="mb-4">
+                <a href="<?= BASE_URL ?>" class="text-muted text-decoration-none small">
+                    <i class="bi bi-arrow-left me-1"></i>Kembali ke Beranda
+                </a>
+            </div>
             <div class="auth-logo">
                 <h1><span>HMJ</span>TEKINFO</h1>
             </div>

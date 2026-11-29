@@ -3,9 +3,11 @@ $currentPage = 'users';
 $pageTitle = 'Pengguna';
 $breadcrumb = [['title' => 'Pengguna']];
 
+// Setup halaman dan autentikasi admin
 require_once __DIR__ . '/../../config/config.php';
 Auth::requireAdmin();
 
+// Ambil semua data pengguna dari database
 $userModel = new User();
 $users = $userModel->getAll();
 
@@ -17,9 +19,7 @@ require_once __DIR__ . '/../../layouts/dashboard_header.php';
         <h1 class="page-title">Data Pengguna</h1>
         <p class="page-subtitle">Kelola pengguna sistem</p>
     </div>
-    <a href="<?= BASE_URL ?>/dashboard/users/create.php" class="btn btn-primary">
-        <i class="bi bi-plus-lg me-1"></i>Tambah Pengguna
-    </a>
+
 </div>
 
 <div class="card">
@@ -61,9 +61,7 @@ require_once __DIR__ . '/../../layouts/dashboard_header.php';
                         <td class="text-end">
                             <?php if ($user['id'] != $_SESSION['user_id']): ?>
                                 <div class="btn-group">
-                                    <a href="<?= BASE_URL ?>/dashboard/users/edit.php?id=<?= $user['id'] ?>" class="btn btn-sm btn-outline-warning">
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
+
                                     <a href="<?= BASE_URL ?>/dashboard/users/delete.php?id=<?= $user['id'] ?>" class="btn btn-sm btn-outline-danger" onclick="return confirmDelete()">
                                         <i class="bi bi-trash"></i>
                                     </a>

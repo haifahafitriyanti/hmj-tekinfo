@@ -3,6 +3,9 @@ $currentPage = 'contact';
 $pageTitle = 'Kontak';
 
 require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../models/Message.php';
+
+$messageModel = new Message();
 
 $success = '';
 $error = '';
@@ -18,8 +21,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!isValidEmail($email)) {
         $error = 'Format email tidak valid.';
     } else {
-        // In production, you would send this to email or save to database
-        $success = 'Terima kasih! Pesan Anda telah kami terima. Kami akan segera menghubungi Anda.';
+        $messageData = [
+            'name' => $name,
+            'email' => $email,
+            'subject' => $subject,
+            'message' => $message
+        ];
+        
+        if ($messageModel->create($messageData)) {
+            $success = 'Terima kasih! Pesan Anda telah kami terima. Kami akan segera menghubungi Anda.';
+            // Reset form
+            $name = $email = $subject = $message = '';
+            $_POST = [];
+        } else {
+            $error = 'Gagal mengirim pesan. Silakan coba lagi nanti.';
+        }
     }
 }
 
@@ -58,7 +74,7 @@ require_once __DIR__ . '/../layouts/header.php';
                         </div>
                         <div>
                             <h6 class="mb-1">Alamat</h6>
-                            <p class="text-muted mb-0">Gedung Teknik Informatika, Kampus Universitas, Jl. Pendidikan No. 123</p>
+                            <p class="text-muted mb-0">Sekretariat HMJ-TEKINFO PNP</p>
                         </div>
                     </div>
                 </div>
@@ -72,7 +88,7 @@ require_once __DIR__ . '/../layouts/header.php';
                         </div>
                         <div>
                             <h6 class="mb-1">Email</h6>
-                            <p class="text-muted mb-0">hmjtkinfo@university.ac.id</p>
+                            <p class="text-muted mb-0">hmjtkinfo@gmail.com</p>
                         </div>
                     </div>
                 </div>
@@ -86,7 +102,7 @@ require_once __DIR__ . '/../layouts/header.php';
                         </div>
                         <div>
                             <h6 class="mb-1">Telepon</h6>
-                            <p class="text-muted mb-0">(021) 123-4567</p>
+                            <p class="text-muted mb-0">08123456789</p>
                         </div>
                     </div>
                 </div>

@@ -2,9 +2,11 @@
 $currentPage = 'announcements';
 $pageTitle = 'Tambah Pengumuman';
 
+// Setup halaman dan autentikasi
 require_once __DIR__ . '/../../config/config.php';
 Auth::requireAdmin();
 
+// Navigasi breadcrumb
 $breadcrumb = [
     ['title' => 'Pengumuman', 'url' => BASE_URL . '/dashboard/announcements'],
     ['title' => 'Tambah']
@@ -12,19 +14,24 @@ $breadcrumb = [
 
 $error = '';
 
+// Proses form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::verifyCSRF();
     
     $announcementModel = new Announcement();
     
+    // Validasi dan sanitasi input
     $title = sanitize($_POST['title'] ?? '');
     $content = $_POST['content'] ?? '';
-    $status = $_POST['status'] ?? 'published';
+    // Status default published jika tidak dipilih
+    $status = $_POST['status'] ?? 'published'; 
     $isPinned = isset($_POST['is_pinned']) ? 1 : 0;
     
+    // Cek kelengkapan data
     if (empty($title) || empty($content)) {
         $error = 'Judul dan konten harus diisi';
     } else {
+        // Simpan pengumuman ke database
         $id = $announcementModel->create([
             'title' => $title,
             'content' => $content,
@@ -33,6 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'created_by' => $_SESSION['user_id']
         ]);
         
+        // Redirect jika berhasil
         if ($id) {
             Auth::logActivity('create_announcement', 'Created announcement: ' . $title);
             setFlash('success', 'Pengumuman berhasil ditambahkan');

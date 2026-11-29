@@ -30,16 +30,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($title) || empty($eventDate)) {
         $error = 'Judul dan tanggal kegiatan harus diisi';
     } else {
-        $image = null;
-        if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
-            $upload = uploadFile($_FILES['image'], 'uploads/events');
-            if ($upload['success']) {
-                $image = $upload['filename'];
-            } else {
-                $error = $upload['message'];
-            }
-        }
-        
         if (!$error) {
             $eventId = $eventModel->create([
                 'title' => $title,
@@ -49,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'end_time' => $endTime,
                 'location' => $location,
                 'category' => $category,
-                'image' => $image,
+                'image' => null,
                 'max_participants' => $maxParticipants ?: null,
                 'status' => $status,
                 'created_by' => $_SESSION['user_id']
@@ -122,14 +112,6 @@ require_once __DIR__ . '/../../layouts/dashboard_header.php';
                                 <option value="Sosial">Sosial</option>
                                 <option value="Lainnya">Lainnya</option>
                             </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Gambar</label>
-                            <input type="file" class="form-control" name="image" accept="image/*">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Maks. Peserta</label>
-                            <input type="number" class="form-control" name="max_participants" min="0" value="<?= $_POST['max_participants'] ?? '' ?>">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Status</label>

@@ -109,7 +109,9 @@ require_once __DIR__ . '/../../layouts/dashboard_header.php';
                                 <option value="Bidang Psdm">Bidang Psdm</option>
                                 <option value="Bidang Humas">Bidang Humas</option>
                                 <option value="Bidang Kominfo">Bidang Kominfo</option>
+                                <option value="Bidang Komdis">Bidang Komdis</option>
                                 <option value="Bidang Minat Bakat">Bidang Minat Bakat</option>
+                                <option value="Bidang Danus">Bidang Danus</option>
                             </select>
                         </div>
                         <div class="col-md-6">

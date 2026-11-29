@@ -9,9 +9,21 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Base URL Configuration
-define('BASE_URL', 'http://localhost/pbl');
+// Base URL Configuration (Automatic detection for XAMPP subfolder or CLI dev server)
+if (!defined('BASE_URL')) {
+    $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
+    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+    $reqUri = $_SERVER['REQUEST_URI'] ?? '';
+    $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
+    
+    if (strpos($reqUri, '/pbl') === 0 || strpos($scriptDir, '/pbl') !== false) {
+        define('BASE_URL', rtrim($protocol . $host, '/') . '/pbl');
+    } else {
+        define('BASE_URL', rtrim($protocol . $host, '/'));
+    }
+}
 define('ASSETS_URL', BASE_URL . '/assets');
+define('UPLOAD_URL', BASE_URL . '/uploads');
 
 // Directory paths
 define('ROOT_PATH', dirname(__DIR__));

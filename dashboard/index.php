@@ -3,6 +3,7 @@ $currentPage = 'dashboard';
 $pageTitle = 'Dashboard';
 
 require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../models/Recruitment.php';
 
 $userModel = new User();
 $memberModel = new Member();
@@ -29,89 +30,187 @@ require_once __DIR__ . '/../layouts/dashboard_header.php';
     <p class="page-subtitle">Selamat datang kembali, <?= htmlspecialchars(getCurrentUser()['name']) ?>!</p>
 </div>
 
-<!-- Stats Cards -->
-<div class="row g-4 mb-4">
-    <div class="col-sm-6 col-xl-3">
-        <div class="dashboard-card">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <p class="text-muted mb-1">Total Pengguna</p>
-                    <h3 class="mb-0"><?= $totalUsers ?></h3>
-                </div>
-                <div class="dashboard-card-icon primary">
-                    <i class="bi bi-people"></i>
-                </div>
-            </div>
-            <div class="mt-3">
-                <a href="<?= BASE_URL ?>/dashboard/users" class="text-primary text-decoration-none small">
-                    Lihat Detail <i class="bi bi-arrow-right"></i>
-                </a>
-            </div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="dashboard-card">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <p class="text-muted mb-1">Anggota Aktif</p>
-                    <h3 class="mb-0"><?= $totalMembers ?></h3>
-                </div>
-                <div class="dashboard-card-icon success">
-                    <i class="bi bi-person-check"></i>
-                </div>
-            </div>
-            <div class="mt-3">
-                <a href="<?= BASE_URL ?>/dashboard/members" class="text-success text-decoration-none small">
-                    Lihat Detail <i class="bi bi-arrow-right"></i>
-                </a>
-            </div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="dashboard-card">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <p class="text-muted mb-1">Total Kegiatan</p>
-                    <h3 class="mb-0"><?= $totalEvents ?></h3>
-                </div>
-                <div class="dashboard-card-icon info">
-                    <i class="bi bi-calendar-event"></i>
-                </div>
-            </div>
-            <div class="mt-3">
-                <a href="<?= BASE_URL ?>/dashboard/events" class="text-info text-decoration-none small">
-                    Lihat Detail <i class="bi bi-arrow-right"></i>
-                </a>
-            </div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="dashboard-card">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <p class="text-muted mb-1">Tingkat Kehadiran</p>
-                    <h3 class="mb-0"><?= $attendanceRate ?>%</h3>
-                </div>
-                <div class="dashboard-card-icon warning">
-                    <i class="bi bi-clipboard-check"></i>
-                </div>
-            </div>
-            <div class="mt-3">
-                <a href="<?= BASE_URL ?>/dashboard/attendance" class="text-warning text-decoration-none small">
-                    Lihat Detail <i class="bi bi-arrow-right"></i>
-                </a>
-            </div>
-        </div>
-    </div>
-</div>
+<?php if (!isAdmin()): ?>
+    <!-- Recruitment Status/Gating for Regular Users -->
+    <?php
+    $user = getCurrentUser();
+    $recruitmentModel = new Recruitment();
+    $registration = $recruitmentModel->findByUserId($user['id']);
+    $isLulus = ($registration && $registration['stage'] === 'lulus');
+    
+    if (!$isLulus):
+        // Jika belum daftar atau belum dinyatakan lulus, tampilkan status saja
+        if ($registration):
+    ?>
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Application Status Card -->
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                    <div class="card-header bg-white border-bottom p-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 fw-bold"><i class="bi bi-clipboard-data text-primary me-2"></i>Status Aplikasi</h5>
+                            <span class="badge bg-primary rounded-pill px-3 py-2">
+                                <?= strtoupper(str_replace('_', ' ', $registration['stage'])) ?>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body p-5 text-center">
+                        <?php 
+                            $stage = $registration['stage'];
+                            $icon = 'file-earmark-text';
+                            $title = 'Verifikasi Berkas';
+                            $desc = 'Berkas Anda sedang diperiksa oleh panitia.';
+                            $color = 'primary';
+                            
+                            if ($stage == 'event') {
+                                $icon = 'calendar-check';
+                                $title = 'Tahap Event / Percobaan';
+                                $desc = 'Selamat! Anda lolos ke tahap pembuktian skill dan keaktifan.';
+                                $color = 'warning';
+                            } elseif ($stage == 'wawancara') {
+                                $icon = 'mic';
+                                $title = 'Tahap Wawancara';
+                                $desc = 'Selangkah lagi! Siapkan diri Anda untuk sesi wawancara.';
+                                $color = 'info';
+                            } elseif ($stage == 'tidak_lulus') {
+                                $icon = 'emoji-frown';
+                                $title = 'Mohon Maaf';
+                                $desc = 'Terima kasih atas partisipasinya. Tetap semangat dan coba lagi tahun depan!';
+                                $color = 'danger';
+                            }
+                        ?>
 
+                        <div class="d-inline-block p-4 rounded-circle bg-<?= $color ?> bg-opacity-10 mb-4 animate-bounce">
+                            <i class="bi bi-<?= $icon ?> text-<?= $color ?> display-4"></i>
+                        </div>
+                        
+                        <h2 class="fw-bold mb-2"><?= $title ?></h2>
+                        <p class="text-muted fs-5 mb-4"><?= $desc ?></p>
+
+                        <div class="d-flex justify-content-center gap-2 mb-4">
+                            <span class="badge bg-light text-dark border px-3 py-2">
+                                <i class="bi bi-hash me-1"></i>Divisi: <?= htmlspecialchars($registration['division_choice_1']) ?>
+                            </span>
+                        </div>
+
+                        <div class="bg-light rounded-3 p-4 text-start border-start border-4 border-<?= $color ?>">
+                            <h6 class="fw-bold mb-2"><i class="bi bi-info-circle me-2"></i>Catatan Panitia:</h6>
+                            <p class="mb-0 text-secondary">
+                                <?= $registration['notes'] ? nl2br(htmlspecialchars($registration['notes'])) : 'Belum ada catatan tambahan untuk saat ini.' ?>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <?php else: ?>
+        <div class="alert alert-info border-0 shadow-sm mb-4">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-info-circle-fill fs-4 me-3 text-info"></i>
+                <div>
+                    <h5 class="alert-heading fw-bold mb-1">Anda Belum Terdaftar</h5>
+                    <p class="mb-0 text-muted">Silakan <a href="<?= BASE_URL ?>/auth/register.php" class="fw-bold text-primary">klik di sini</a> untuk mendaftar seleksi Open Recruitment.</p>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
+    <?php 
+        // Hentikan agar fitur dashboard lain tidak muncul bagi yang belum lulus
+        require_once __DIR__ . '/../layouts/dashboard_footer.php';
+        return;
+    endif; 
+    ?>
+    <!-- Jika sudah lulus, lanjut ke Common Sections tanpa menampilkan notifikasi kelulusan lagi -->
+<?php endif; ?>
+
+<?php if (isAdmin()): ?>
+    <!-- Admin Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted mb-1">Total Pengguna</p>
+                        <h3 class="mb-0"><?= $totalUsers ?></h3>
+                    </div>
+                    <div class="dashboard-card-icon primary">
+                        <i class="bi bi-people"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <a href="<?= BASE_URL ?>/dashboard/users" class="text-primary text-decoration-none small">
+                        Lihat Detail <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted mb-1">Anggota Aktif</p>
+                        <h3 class="mb-0"><?= $totalMembers ?></h3>
+                    </div>
+                    <div class="dashboard-card-icon success">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <a href="<?= BASE_URL ?>/dashboard/members" class="text-success text-decoration-none small">
+                        Lihat Detail <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted mb-1">Total Kegiatan</p>
+                        <h3 class="mb-0"><?= $totalEvents ?></h3>
+                    </div>
+                    <div class="dashboard-card-icon info">
+                        <i class="bi bi-calendar-event"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <a href="<?= BASE_URL ?>/dashboard/events" class="text-info text-decoration-none small">
+                        Lihat Detail <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted mb-1">Tingkat Kehadiran</p>
+                        <h3 class="mb-0"><?= $attendanceRate ?>%</h3>
+                    </div>
+                    <div class="dashboard-card-icon warning">
+                        <i class="bi bi-clipboard-check"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <a href="<?= BASE_URL ?>/dashboard/attendance" class="text-warning text-decoration-none small">
+                        Lihat Detail <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+<?php endif; ?>
+
+<!-- Common Sections for Both Admin and User -->
 <div class="row g-4">
     <!-- Upcoming Events -->
     <div class="col-lg-8">
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="mb-0"><i class="bi bi-calendar-event text-primary me-2"></i>Kegiatan Mendatang</h5>
-                <a href="<?= BASE_URL ?>/dashboard/events" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
+                <?php if (isAdmin()): ?>
+                    <a href="<?= BASE_URL ?>/dashboard/events" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
+                <?php endif; ?>
             </div>
             <div class="card-body">
                 <?php if (empty($upcomingEvents)): ?>
@@ -173,6 +272,10 @@ require_once __DIR__ . '/../layouts/dashboard_header.php';
                         <a href="<?= BASE_URL ?>/dashboard/attendance" class="btn btn-outline-primary text-start">
                             <i class="bi bi-clipboard-check me-2"></i>Kelola Absensi
                         </a>
+                    <?php else: ?>
+                        <a href="<?= BASE_URL ?>/dashboard/user/status.php" class="btn btn-outline-primary text-start">
+                            <i class="bi bi-clipboard-check me-2"></i>Cek Status Rekrutmen
+                        </a>
                     <?php endif; ?>
                     <a href="<?= BASE_URL ?>/dashboard/profile.php" class="btn btn-outline-secondary text-start">
                         <i class="bi bi-person me-2"></i>Edit Profil
@@ -224,5 +327,8 @@ require_once __DIR__ . '/../layouts/dashboard_header.php';
         </div>
     </div>
 </div>
+<?php 
+// No extra endif here, it was moved up to close the isAdmin and if(!registration) blocks
+?>
 
 <?php require_once __DIR__ . '/../layouts/dashboard_footer.php'; ?>

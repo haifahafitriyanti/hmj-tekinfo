@@ -3,6 +3,20 @@ $currentPage = 'about';
 $pageTitle = 'Tentang Kami';
 
 require_once __DIR__ . '/../config/config.php';
+
+$memberModel = new Member();
+$isAlreadyMember = false;
+if (isLoggedIn()) {
+    if (isAdmin()) {
+        $isAlreadyMember = true;
+    } else {
+        $currentUser = getCurrentUser();
+        if ($memberModel->findByUserId($currentUser['id'])) {
+            $isAlreadyMember = true;
+        }
+    }
+}
+
 require_once __DIR__ . '/../layouts/header.php';
 ?>
 
@@ -248,9 +262,11 @@ require_once __DIR__ . '/../layouts/header.php';
                     <i class="bi bi-mortarboard-fill display-1 mb-4"></i>
                     <h3>Bergabunglah Bersama Kami</h3>
                     <p class="opacity-75 mb-4">Jadilah bagian dari keluarga besar HMJTKINFO</p>
-                    <a href="<?= BASE_URL ?>/auth/register.php" class="btn btn-light">
-                        <i class="bi bi-person-plus me-2"></i>Daftar Sekarang
+                    <?php if (!$isAlreadyMember): ?>
+                    <a href="<?= BASE_URL ?>/pages/recruitment/index.php" class="btn btn-light">
+                        <i class="bi bi-person-plus me-2"></i>Gabung Sekarang
                     </a>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

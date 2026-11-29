@@ -5,10 +5,12 @@ $pageTitle = 'Absensi Kegiatan';
 require_once __DIR__ . '/../../config/config.php';
 Auth::requireAdmin();
 
+// Inisialisasi model
 $eventModel = new Event();
 $memberModel = new Member();
 $attendanceModel = new Attendance();
 
+// Ambil data kegiatan berdasarkan ID
 $eventId = $_GET['id'] ?? 0;
 $event = $eventModel->find($eventId);
 
@@ -23,6 +25,7 @@ $breadcrumb = [
 ];
 
 // Handle form submission
+// Handler untuk penyimpanan data absensi baru
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::verifyCSRF();
     
@@ -30,6 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $status = $_POST['status'];
     $notes = sanitize($_POST['notes'] ?? '');
     
+    // Simpan data ke database
     if ($attendanceModel->record($eventId, $memberId, $status, $notes)) {
         setFlash('success', 'Absensi berhasil disimpan');
     } else {
@@ -40,6 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Get attendance data
+// Ambil data list absensi, anggota yang belum absen, dan statistik
 $attendanceList = $attendanceModel->getByEvent($eventId);
 $unmarkedMembers = $attendanceModel->getUnmarkedMembers($eventId);
 $stats = $attendanceModel->getEventStats($eventId);
@@ -187,7 +192,7 @@ require_once __DIR__ . '/../../layouts/dashboard_header.php';
                                     <td>
                                         <div class="d-flex align-items-center gap-2">
                                             <?php if ($attendance['photo']): ?>
-                                                <img src="<?= ASSETS_URL ?>/uploads/members/<?= $attendance['photo'] ?>" class="avatar" alt="">
+                                                <img src="<?= UPLOAD_URL ?>/members/<?= $attendance['photo'] ?>" class="avatar" alt="">
                                             <?php else: ?>
                                                 <div class="avatar avatar-placeholder"><?= strtoupper(substr($attendance['member_name'], 0, 1)) ?></div>
                                             <?php endif; ?>

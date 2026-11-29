@@ -72,7 +72,7 @@ require_once __DIR__ . '/../../layouts/dashboard_header.php';
                 <?php foreach ($galleries as $gallery): ?>
                     <div class="col-lg-2 col-md-3 col-sm-4 col-6">
                         <div class="card border-0 shadow-sm h-100">
-                            <img src="<?= ASSETS_URL ?>/uploads/gallery/<?= $gallery['image'] ?>" class="card-img-top" style="height: 150px; object-fit: cover;" alt="">
+                            <img src="<?= UPLOAD_URL ?>/gallery/<?= $gallery['image'] ?>" class="card-img-top" style="height: 150px; object-fit: cover;" alt="">
                             <div class="card-body p-2">
                                 <small class="text-muted d-block text-truncate"><?= htmlspecialchars($gallery['caption'] ?? 'No caption') ?></small>
                                 <a href="<?= BASE_URL ?>/dashboard/gallery/delete.php?id=<?= $gallery['id'] ?>" class="btn btn-sm btn-outline-danger mt-2 w-100" onclick="return confirmDelete()">

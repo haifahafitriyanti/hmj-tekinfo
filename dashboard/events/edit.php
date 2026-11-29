@@ -39,16 +39,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($data['title']) || empty($data['event_date'])) {
         $error = 'Judul dan tanggal harus diisi';
     } else {
-        if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
-            $upload = uploadFile($_FILES['image'], 'uploads/events');
-            if ($upload['success']) {
-                if ($event['image']) deleteFile($event['image'], 'uploads/events');
-                $data['image'] = $upload['filename'];
-            } else {
-                $error = $upload['message'];
-            }
-        }
-        
         if (!$error) {
             if ($eventModel->update($id, $data)) {
                 Auth::logActivity('update_event', 'Updated event: ' . $data['title']);
@@ -113,19 +103,6 @@ require_once __DIR__ . '/../../layouts/dashboard_header.php';
                                     <option value="<?= $cat ?>" <?= $event['category'] === $cat ? 'selected' : '' ?>><?= $cat ?></option>
                                 <?php endforeach; ?>
                             </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Gambar</label>
-                            <?php if ($event['image']): ?>
-                                <div class="mb-2">
-                                    <img src="<?= ASSETS_URL ?>/uploads/events/<?= $event['image'] ?>" class="img-thumbnail" style="max-height: 100px;" alt="">
-                                </div>
-                            <?php endif; ?>
-                            <input type="file" class="form-control" name="image" accept="image/*">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Maks. Peserta</label>
-                            <input type="number" class="form-control" name="max_participants" value="<?= $event['max_participants'] ?? '' ?>">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">Status</label>

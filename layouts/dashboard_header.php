@@ -4,6 +4,10 @@ if (!defined('BASE_URL')) {
 }
 Auth::requireLogin();
 $user = getCurrentUser();
+
+$messageModelForNav = new Message();
+$unreadMessagesCount = $messageModelForNav->countUnread();
+$recentUnreadMessages = $messageModelForNav->getUnread(5);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -14,7 +18,9 @@ $user = getCurrentUser();
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="<?= ASSETS_URL ?>/css/style.css" rel="stylesheet">
     
     <?php if (isset($extraCss)): ?>
@@ -25,8 +31,8 @@ $user = getCurrentUser();
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-logo">
-            <i class="bi bi-mortarboard-fill"></i>
-            <span>HMJTKINFO</span>
+            <img src="<?= ASSETS_URL ?>/img/logo.png" alt="Logo" width="34" height="34" class="me-2">
+            <span><span class="text-orange">HMJ</span>TKINFO</span>
         </div>
         
         <div class="sidebar-section-title">Menu Utama</div>
@@ -47,6 +53,21 @@ $user = getCurrentUser();
                 <a href="<?= BASE_URL ?>/dashboard/members" class="sidebar-menu-link <?= ($currentPage ?? '') === 'members' ? 'active' : '' ?>">
                     <i class="bi bi-people"></i>
                     <span>Anggota</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="<?= BASE_URL ?>/dashboard/recruitment" class="sidebar-menu-link <?= ($currentPage ?? '') === 'recruitment' ? 'active' : '' ?>">
+                    <i class="bi bi-person-plus-fill"></i>
+                    <span>Penerimaan</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="<?= BASE_URL ?>/dashboard/messages" class="sidebar-menu-link <?= ($currentPage ?? '') === 'messages' ? 'active' : '' ?>">
+                    <i class="bi bi-chat-dots-fill"></i>
+                    <span>Pesan Masuk</span>
+                    <?php if ($unreadMessagesCount > 0): ?>
+                        <span class="badge bg-danger rounded-pill ms-auto" style="font-size: 0.65rem;"><?= $unreadMessagesCount ?></span>
+                    <?php endif; ?>
                 </a>
             </li>
             <li class="sidebar-menu-item">
@@ -77,6 +98,25 @@ $user = getCurrentUser();
                 <a href="<?= BASE_URL ?>/dashboard/users" class="sidebar-menu-link <?= ($currentPage ?? '') === 'users' ? 'active' : '' ?>">
                     <i class="bi bi-person-gear"></i>
                     <span>Pengguna</span>
+                </a>
+            </li>
+        </ul>
+        <?php endif; ?>
+        
+        <?php if (!isAdmin()): ?>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-section-title">Menu Anggota</div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-menu-item">
+                <a href="<?= BASE_URL ?>/dashboard" class="sidebar-menu-link <?= ($currentPage ?? '') === 'dashboard' ? 'active' : '' ?>">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="<?= BASE_URL ?>/dashboard/user/status.php" class="sidebar-menu-link <?= ($currentPage ?? '') === 'status_oprec' ? 'active' : '' ?>">
+                    <i class="bi bi-card-checklist"></i>
+                    <span>Status Oprec</span>
                 </a>
             </li>
         </ul>
@@ -134,24 +174,35 @@ $user = getCurrentUser();
                 <div class="dropdown">
                     <button class="btn btn-light position-relative" data-bs-toggle="dropdown">
                         <i class="bi bi-bell"></i>
+                        <?php if ($unreadMessagesCount > 0): ?>
                         <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
-                            3
+                            <?= $unreadMessagesCount ?>
                         </span>
+                        <?php endif; ?>
                     </button>
-                    <div class="dropdown-menu dropdown-menu-end p-3" style="width: 300px;">
-                        <h6 class="mb-3">Notifikasi</h6>
+                    <div class="dropdown-menu dropdown-menu-end p-3" style="width: 320px;">
+                        <h6 class="mb-3">Pesan Baru (<?= $unreadMessagesCount ?>)</h6>
                         <div class="list-group list-group-flush">
-                            <a href="#" class="list-group-item list-group-item-action px-0">
-                                <div class="d-flex gap-2">
-                                    <div class="bg-primary bg-opacity-10 rounded p-2">
-                                        <i class="bi bi-calendar-event text-primary"></i>
-                                    </div>
-                                    <div>
-                                        <p class="mb-0 small">Event baru ditambahkan</p>
-                                        <small class="text-muted">5 menit yang lalu</small>
-                                    </div>
-                                </div>
-                            </a>
+                            <?php if (empty($recentUnreadMessages)): ?>
+                                <p class="text-center text-muted small py-2 mb-0">Tidak ada pesan baru.</p>
+                            <?php else: ?>
+                                <?php foreach ($recentUnreadMessages as $m): ?>
+                                    <a href="<?= BASE_URL ?>/dashboard/messages/view.php?id=<?= $m['id'] ?>" class="list-group-item list-group-item-action px-0 border-0">
+                                        <div class="d-flex gap-2">
+                                            <div class="bg-primary bg-opacity-10 rounded-circle p-2 flex-shrink-0" style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="bi bi-chat-text text-primary"></i>
+                                            </div>
+                                            <div class="overflow-hidden">
+                                                <p class="mb-0 small fw-bold text-truncate"><?= htmlspecialchars($m['name']) ?></p>
+                                                <p class="mb-0 small text-muted text-truncate"><?= htmlspecialchars($m['subject'] ?: substr($m['message'], 0, 30)) ?></p>
+                                                <small class="text-muted" style="font-size: 0.7rem;"><?= timeAgo($m['created_at']) ?></small>
+                                            </div>
+                                        </div>
+                                    </a>
+                                <?php endforeach; ?>
+                                <hr class="dropdown-divider">
+                                <a href="<?= BASE_URL ?>/dashboard/messages" class="dropdown-item text-center small py-2">Lihat Semua Pesan</a>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>

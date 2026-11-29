@@ -114,7 +114,7 @@ require_once __DIR__ . '/../../layouts/dashboard_header.php';
                             <select class="form-select" name="division">
                                 <option value="">Pilih Bidang</option>
                                 <?php 
-                                $divisions = ['Pengurus Inti', 'Bidang Psdm', 'Bidang Humas', 'Bidang Kominfo', 'Bidang Minat Bakat'];
+                                $divisions = ['Pengurus Inti', 'Bidang Psdm', 'Bidang Humas', 'Bidang Kominfo', 'Bidang Komdis', 'Bidang Minat Bakat', 'Bidang Danus'];
                                 foreach ($divisions as $div): 
                                 ?>
                                     <option value="<?= $div ?>" <?= $member['division'] === $div ? 'selected' : '' ?>><?= $div ?></option>

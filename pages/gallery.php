@@ -42,8 +42,8 @@ require_once __DIR__ . '/../layouts/header.php';
                 <?php foreach ($galleries as $gallery): ?>
                     <div class="col-lg-3 col-md-4 col-sm-6">
                         <div class="card overflow-hidden">
-                            <a href="<?= ASSETS_URL ?>/uploads/gallery/<?= $gallery['image'] ?>" data-bs-toggle="modal" data-bs-target="#imageModal" data-src="<?= ASSETS_URL ?>/uploads/gallery/<?= $gallery['image'] ?>" data-caption="<?= htmlspecialchars($gallery['caption'] ?? '') ?>">
-                                <img src="<?= ASSETS_URL ?>/uploads/gallery/<?= $gallery['image'] ?>" class="card-img-top" style="height: 200px; object-fit: cover;" alt="<?= htmlspecialchars($gallery['caption'] ?? 'Gallery Image') ?>">
+                            <a href="<?= UPLOAD_URL ?>/gallery/<?= $gallery['image'] ?>" data-bs-toggle="modal" data-bs-target="#imageModal" data-src="<?= UPLOAD_URL ?>/gallery/<?= $gallery['image'] ?>" data-caption="<?= htmlspecialchars($gallery['caption'] ?? '') ?>">
+                                <img src="<?= UPLOAD_URL ?>/gallery/<?= $gallery['image'] ?>" class="card-img-top" style="height: 200px; object-fit: cover;" alt="<?= htmlspecialchars($gallery['caption'] ?? 'Gallery Image') ?>">
                             </a>
                             <?php if ($gallery['caption']): ?>
                                 <div class="card-body py-2">
