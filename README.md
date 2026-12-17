@@ -4,7 +4,7 @@
 
 # Sistem Informasi HMJTEKINFO
 
-**Portal Digital & Manajemen Organisasi Himpunan Mahasiswa Jurusan Teknologi Informasi — Politeknik Negeri Padang**
+**Portal Digital & Manajemen Organisasi Himpunan Mahasiswa Jurusan Teknologi Informasi - Politeknik Negeri Padang**
 
 *Loyalitas Tanpa Batas*
 
